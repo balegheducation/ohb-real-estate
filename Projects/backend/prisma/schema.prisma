@@ -1,0 +1,97 @@
+// Prisma Schema for Real Estate Platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication
+model User {
+  id            String           @id @default(uuid())
+  email         String           @unique
+  password      String
+  name          String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  agentContacts AgentContact[]
+
+  @@index([email])
+  @@map("users")
+}
+
+// Project model
+model Project {
+  id            String           @id @default(uuid())
+  name          String
+  imageUrl      String[]         @default([])
+  price         Float?
+  priceRange    String?
+  city          String
+  neighborhood  String?
+  details       String           @db.Text
+  sqFtOrArea    String
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([city])
+  @@index([price])
+  @@map("projects")
+}
+
+// Property model
+model Property {
+  id            String           @id @default(uuid())
+  name          String
+  imageUrl      String[]         @default([])
+  price         Float?
+  priceRange    String?
+  city          String
+  neighborhood  String?
+  details       String           @db.Text
+  sqFtOrArea    String
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([city])
+  @@index([price])
+  @@map("properties")
+}
+
+// Land model
+model Land {
+  id            String           @id @default(uuid())
+  name          String
+  imageUrl      String[]         @default([])
+  price         Float?
+  priceRange    String?
+  city          String
+  neighborhood  String?
+  details       String           @db.Text
+  sqFtOrArea    String
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([city])
+  @@index([price])
+  @@map("lands")
+}
+
+// Agent contact model
+model AgentContact {
+  id         String   @id @default(uuid())
+  userId     String
+  listingType String  // 'property', 'project', 'land'
+  listingId  String
+  message    String?  @db.Text
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([listingType, listingId])
+  @@map("agent_contacts")
+}
+
